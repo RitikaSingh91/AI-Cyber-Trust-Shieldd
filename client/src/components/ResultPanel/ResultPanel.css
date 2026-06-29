@@ -1,0 +1,18 @@
+.result-panel { border: 1px solid; border-radius: 14px; overflow: hidden; margin-top: 20px; animation: fadeIn 0.4s ease; }
+.result-header { padding: 20px 24px; }
+.risk-badge { font-size: 1.4rem; font-weight: 800; letter-spacing: 2px; margin-bottom: 12px; }
+.trust-meter-labels { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.9rem; color: #94a3b8; }
+.meter-bar { background: #0f172a; border-radius: 99px; height: 12px; overflow: hidden; }
+.meter-fill { height: 100%; border-radius: 99px; transition: width 0.8s ease; }
+.result-body { padding: 20px 24px; background: #1e293b; }
+.explanation-box { background: #0f172a; border-radius: 8px; padding: 14px; margin-bottom: 16px; color: #cbd5e1; line-height: 1.6; font-size: 0.95rem; }
+.flags-section { margin-bottom: 16px; }
+.flags-section h3 { color: #fbbf24; margin-bottom: 10px; font-size: 1rem; }
+.flags-section ul { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.flags-section li { background: #0f172a; padding: 8px 12px; border-radius: 6px; color: #fca5a5; font-size: 0.88rem; border-left: 3px solid #ef4444; }
+.action-box { background: #0f172a; border-radius: 8px; padding: 14px; margin-bottom: 16px; }
+.action-box h3 { color: #38bdf8; margin-bottom: 6px; font-size: 0.95rem; }
+.action-box p { color: #cbd5e1; font-size: 0.9rem; }
+.download-btn { width: 100%; padding: 12px; background: #2563eb; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.95rem; transition: background 0.2s; }
+.download-btn:hover { background: #1d4ed8; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
