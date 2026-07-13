@@ -5,9 +5,8 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL:
-    process.env.REACT_APP_API_URL ||
-    "https://ai-cyber-trust-shieldd.onrender.com",
+  baseURL: "https://ai-cyber-trust-shieldd.onrender.com/api",
+  withCredentials: true,
 });
 
 api.interceptors.request.use((config) => {
