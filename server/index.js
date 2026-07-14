@@ -1,10 +1,5 @@
-// index.js — main entry point
-// WHY each package:
-// helmet: Sets security-related HTTP headers (prevents XSS, clickjacking, etc.)
-// cors: Allows the React frontend (port 3000) to talk to Express (port 5000)
-// morgan: Logs every request (method, URL, status, time) — essential for debugging
-// express-rate-limit: Prevents abuse — limits each IP to 100 requests per 15 min
-// dotenv: Loads .env file variables into process.env
+// index.js
+
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
@@ -21,53 +16,47 @@ const app = express();
 
 app.set("trust proxy", 1);
 
-
-// ── Security middleware ──
+// ---------------- Security ----------------
 app.use(
   helmet({
     crossOriginResourcePolicy: false,
   })
 );
 
+// ---------------- CORS ----------------
+const corsOptions = {
+  origin(origin, callback) {
+    // Allow Postman/server-to-server requests
+    if (!origin) return callback(null, true);
 
-// ── CORS Configuration ──
-const allowedOrigins = [
-  "http://localhost:3000",
-  "https://ai-cyber-trust-shieldd.vercel.app",
-  "https://ai-cyber-trust-shieldd-ritika-singh9125.vercel.app",
-  "https://ai-cyber-trust-shieldd-git-main-ritika-singh9125.vercel.app"
-];
-
-app.use(cors({
-  origin: function (origin, callback) {
-
-    // allow requests like Postman/no origin
-    if (!origin) {
+    // Allow localhost and ALL Vercel deployments
+    if (
+      origin === "http://localhost:3000" ||
+      origin.endsWith(".vercel.app")
+    ) {
       return callback(null, true);
     }
 
-    if (allowedOrigins.includes(origin)) {
-      return callback(null, true);
-    }
-
-    return callback(new Error("Not allowed by CORS"));
+    return callback(new Error(`CORS blocked: ${origin}`));
   },
-  credentials: true
-}));
+  credentials: true,
+};
 
+app.use(cors(corsOptions));
 
-// ── Logging ──
+// Handle preflight requests
+app.options("*", cors(corsOptions));
+
+// ---------------- Logging ----------------
 if (process.env.NODE_ENV !== "test") {
   app.use(morgan("dev"));
 }
 
-
-// ── Body parsing ──
+// ---------------- Body Parser ----------------
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true }));
 
-
-// ── Rate limiting ──
+// ---------------- Rate Limiter ----------------
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 100,
@@ -79,21 +68,18 @@ const limiter = rateLimit({
 
 app.use("/api", limiter);
 
-
-// ── Routes ──
+// ---------------- Routes ----------------
 app.use("/api/auth", authRoutes);
 app.use("/api/analysis", analysisRoutes);
 
-
-// ── Health Check ──
+// ---------------- Health ----------------
 app.get("/", (req, res) => {
   res.json({
     message: "🛡️ AI Cyber Trust Shield API v2.0 running",
   });
 });
 
-
-// ── 404 Handler ──
+// ---------------- 404 ----------------
 app.use((req, res) => {
   res.status(404).json({
     success: false,
@@ -101,12 +87,10 @@ app.use((req, res) => {
   });
 });
 
-
-// ── Error Handler ──
+// ---------------- Error Handler ----------------
 app.use(errorHandler);
 
-
-// ── Start Server ──
+// ---------------- Start Server ----------------
 const PORT = process.env.PORT || 5000;
 
 connectDB()
