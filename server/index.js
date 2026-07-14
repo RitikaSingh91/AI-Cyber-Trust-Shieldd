@@ -34,7 +34,8 @@ app.use(
 const allowedOrigins = [
   "http://localhost:3000",
   "https://ai-cyber-trust-shieldd.vercel.app",
-  "https://ai-cyber-trust-shieldd-ritika-singh9125.vercel.app"
+  "https://ai-cyber-trust-shieldd-ritika-singh9125.vercel.app",
+  "https://ai-cyber-trust-shieldd-git-main-ritika-singh9125.vercel.app"
 ];
 
 app.use(cors({
