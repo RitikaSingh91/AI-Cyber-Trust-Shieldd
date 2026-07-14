@@ -29,8 +29,8 @@ const Auth = ({ mode = "login", addToast }) => {
     setLoading(true);
 
     try {
-      // ✅ Correct endpoints (baseURL already contains /api)
-      const endpoint = isLogin ? "/auth/login" : "/auth/register";
+      // baseURL no longer contains /api — every call must include it explicitly
+      const endpoint = isLogin ? "/api/auth/login" : "/api/auth/register";
 
       const payload = isLogin
         ? {
