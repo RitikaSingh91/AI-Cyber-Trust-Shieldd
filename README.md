@@ -1,121 +1,132 @@
-# 🛡️ AI Cyber Trust Shield v2.0
+# 🛡️ AI Cyber Trust Shield
 
-A professional full-stack cybersecurity application built with the MERN stack. Detects phishing, scams, and fraud in emails, PDFs, images, and URLs in real time.
+A full-stack cybersecurity web application that detects phishing, scams, and fraud in emails, PDFs, images, and URLs in real time.
 
-## 🚀 Tech Stack
+**Live demo:** https://ai-cyber-trust-shieldd.vercel.app
+
+---
+
+## Problem
+
+Phishing and scam content increasingly hides across multiple formats — text messages, forwarded emails, PDFs, and even screenshots — not just suspicious links. Most free scam-checking tools only handle one format (usually URLs). AI Cyber Trust Shield gives a single place to check text, URLs, PDFs, and images for fraud indicators, and keeps a history of past scans so a user can track and compare risk over time.
+
+## What it does
+
+- **Text/email scan** — an NLP-based trust-scoring engine flags scam-pattern language
+- **URL scanner** — checks for IP-based links, URL shorteners, suspicious keywords, and risky top-level domains
+- **PDF scan** — extracts text from an uploaded PDF and runs it through the same fraud analysis
+- **Image scan (OCR)** — extracts text from an image (e.g. a screenshot of a message) via Tesseract OCR, then analyzes it
+- **Authenticated accounts** — register/login with JWT, update profile, change password, delete account
+- **Scan history** — searchable and filterable by risk level and scan type
+- **Analytics dashboard** — visual breakdown of past scans (Recharts)
+- **Downloadable PDF reports** — export a scan result as a report
+
+## Tech stack
+
 | Layer | Technology |
-|-------|-----------|
-| Frontend | React 18, React Router v6, Recharts, Axios |
-| Backend | Node.js, Express.js, JWT Auth, Multer |
-| Database | MongoDB, Mongoose |
-| Security | Helmet, express-rate-limit, bcryptjs |
-| Features | PDF parsing, OCR (Tesseract.js), PDF report generation (pdfkit) |
+|---|---|
+| Frontend | React 18, React Router v6, Axios, Recharts |
+| Backend | Node.js, Express.js |
+| Database | MongoDB (Mongoose) |
+| Auth | JWT, bcryptjs |
+| Security middleware | Helmet, express-rate-limit |
+| File processing | Multer (uploads), Tesseract.js (OCR), pdfkit (report generation) |
 
-## ✨ Features
-- 📝 Text/Email/Message scan with NLP Trust Score Engine
-- 🔗 URL Scanner (IP detection, shortener, suspicious keywords, TLD)
-- 📄 PDF Upload → text extraction → fraud analysis
-- 🖼️ Image OCR → extract text → fraud analysis
-- 🔐 JWT Authentication (Register / Login / Logout)
-- 📊 Analytics Dashboard with Recharts (Pie + Line charts)
-- 📋 Scan History with Search & Filter (risk level, type, text)
-- 📄 Downloadable PDF Reports per scan
-- 👤 User Profile (update, change password, delete account)
-- 🔒 Rate limiting, Helmet headers, central error handling
+## Architecture
 
-## 🗂️ Folder Structure
 ```
-server/
-├── config/db.js          ← MongoDB connection
-├── controllers/          ← Business logic
-│   ├── authController.js
-│   └── analysisController.js
-├── middleware/
-│   ├── auth.js           ← JWT protect middleware
-│   ├── errorHandler.js   ← Central error handler
-│   ├── upload.js         ← Multer file upload
-│   └── validate.js       ← Input validation
-├── models/
-│   ├── User.js
-│   └── Analysis.js
-├── routes/
-│   ├── auth.js
-│   └── analysis.js
-├── services/
-│   ├── trustEngine.js    ← NLP scoring engine
-│   └── urlScanner.js     ← URL analysis
-└── index.js
+client/                React frontend
+├── src/
+│   ├── context/        Global auth state
+│   ├── services/        Axios instance + interceptors
+│   ├── hooks/
+│   ├── components/     Navbar, Toast, ResultPanel
+│   └── pages/           Home, Dashboard, History, Profile, Auth
 
-client/src/
-├── context/AuthContext.js ← Global auth state
-├── services/api.js        ← Axios instance + interceptors
-├── hooks/useToast.js
-├── components/
-│   ├── Navbar/
-│   ├── Toast/
-│   └── ResultPanel/
-└── pages/
-    ├── Home/              ← All 4 scan types
-    ├── Dashboard/         ← Analytics + charts
-    ├── History/           ← Search/filter scans
-    ├── Profile/           ← Account management
-    └── Auth/              ← Login + Register
+server/                 Express backend
+├── config/db.js         MongoDB connection
+├── controllers/         authController, analysisController
+├── middleware/           JWT auth, error handler, upload, validation
+├── models/               User, Analysis
+├── routes/               auth, analysis
+└── services/
+    ├── trustEngine.js    NLP scoring engine
+    └── urlScanner.js     URL risk analysis
 ```
 
-## ⚙️ Setup
+## API reference
 
-### Prerequisites
-- Node.js v18+
-- MongoDB (local or Atlas)
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| POST | `/api/auth/register` | No | Create account |
+| POST | `/api/auth/login` | No | Login |
+| GET | `/api/auth/me` | Yes | Get profile |
+| PUT | `/api/auth/update-profile` | Yes | Update name/email |
+| PUT | `/api/auth/change-password` | Yes | Change password |
+| DELETE | `/api/auth/delete-account` | Yes | Delete account |
+| POST | `/api/analysis/scan` | No | Text scan |
+| POST | `/api/analysis/scan-url` | No | URL scan |
+| POST | `/api/analysis/scan-pdf` | No | PDF scan |
+| POST | `/api/analysis/scan-image` | No | Image OCR scan |
+| GET | `/api/analysis/history` | Yes | Paginated scan history |
+| GET | `/api/analysis/dashboard` | Yes | Analytics data |
+| GET | `/api/analysis/report/:id` | Yes | Download PDF report |
 
-### Backend
+## Security implementation
+
+- Password hashing with bcrypt
+- JWT-based route protection
+- Rate limiting on API routes (express-rate-limit)
+- Security headers via Helmet
+- CORS restricted to the deployed frontend origin
+- Centralized error handling (no raw stack traces returned to the client)
+- Environment variables for all secrets (`.env`, never committed — see note below)
+
+## Setup
+
+**Prerequisites:** Node.js v18+, MongoDB (local or Atlas)
+
+**Backend**
 ```bash
 cd server
 npm install
-cp .env.example .env   # Fill in JWT_SECRET and MONGO_URI
+cp .env.example .env   # fill in JWT_SECRET and MONGO_URI
 npm run dev
 ```
 
-### Frontend
+**Frontend**
 ```bash
 cd client
 npm install
 npm start
 ```
-Open http://localhost:3000
+Open `http://localhost:3000`
 
-## 📌 Git Commit Strategy (use these in order)
+### Environment variables (`server/.env`)
 
-```bash
-git init && git add . && git commit -m "Initial MERN project structure"
-git add server/services/trustEngine.js && git commit -m "Add NLP Trust Score Engine with weighted pattern matching"
-git add server/models/ && git commit -m "Add User and Analysis Mongoose schemas"
-git add server/middleware/ && git commit -m "Add JWT auth, rate limiting, Multer upload, central error handler"
-git add server/controllers/authController.js server/routes/auth.js && git commit -m "Implement JWT authentication (register, login, profile)"
-git add server/controllers/analysisController.js server/routes/analysis.js && git commit -m "Add text, PDF, image OCR, and URL scan endpoints"
-git add server/services/urlScanner.js && git commit -m "Add URL scanner with IP detection, shortener and TLD analysis"
-git add client/src/context/ client/src/services/ && git commit -m "Add React Context auth state and Axios interceptor"
-git add client/src/pages/Auth/ && git commit -m "Build login and register pages"
-git add client/src/pages/Home/ && git commit -m "Build main scan page with 4 scan type tabs"
-git add client/src/pages/Dashboard/ && git commit -m "Create analytics dashboard with Recharts pie and line charts"
-git add client/src/pages/History/ && git commit -m "Add scan history with search and filter"
-git add client/src/pages/Profile/ && git commit -m "Add user profile, password change, account deletion"
-git add . && git commit -m "Add PDF report download, toast notifications, responsive navbar"
-```
+| Variable | Description |
+|---|---|
+| `MONGO_URI` | MongoDB connection string |
+| `JWT_SECRET` | Secret used to sign auth tokens |
+| `PORT` | Backend port (default 5000) |
+| `CLIENT_URL` | Deployed frontend URL, for CORS |
 
-## 🔌 API Reference
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| POST | /api/auth/register | No | Create account |
-| POST | /api/auth/login | No | Login |
-| GET | /api/auth/me | Yes | Get profile |
-| PUT | /api/auth/update-profile | Yes | Update name/email |
-| PUT | /api/auth/change-password | Yes | Change password |
-| DELETE | /api/auth/delete-account | Yes | Delete account |
-| POST | /api/analysis/scan | No | Text scan |
-| POST | /api/analysis/scan-url | No | URL scan |
-| POST | /api/analysis/scan-pdf | No | PDF scan |
-| POST | /api/analysis/scan-image | No | Image OCR scan |
-| GET | /api/analysis/history | Yes | Paginated history |
-| GET | /api/analysis/dashboard | Yes | Analytics data |
-| GET | /api/analysis/report/:id | Yes | Download PDF report |
+## Known limitations
+
+- The NLP trust-scoring engine uses weighted pattern matching rather than a trained ML/LLM classifier — it flags known scam-language patterns but won't generalize to novel phrasing the way a trained model would.
+- OCR accuracy depends on image quality; low-resolution screenshots can reduce detection accuracy.
+- No automated test suite yet (see Future Improvements).
+
+## Future improvements
+
+- Replace pattern-matching trust engine with a trained classifier (e.g. logistic regression or a small transformer) for better generalization
+- Add unit/integration tests (Jest + Supertest for the API)
+- Add a browser extension for real-time link checking
+- Add CI (GitHub Actions) to run tests and lint on every push
+
+## What I learned building this
+
+- Structuring a multi-format file-analysis pipeline (text, URL, PDF, image) behind a single scoring engine
+- Implementing JWT auth end-to-end, including refresh/expiry handling and protected routes
+- Hardening an Express API (Helmet, rate limiting, centralized error handling, CORS)
+- Debugging real production deployment issues (CORS, environment variable misconfiguration) after deploying to Vercel
